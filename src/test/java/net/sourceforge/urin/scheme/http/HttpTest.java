@@ -33,6 +33,7 @@ import static net.sourceforge.urin.scheme.http.QueryMatcher.convertsToQueryStrin
 import static net.sourceforge.urin.scheme.http.QueryParameterBuilder.aQueryParameter;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class HttpTest {
@@ -65,10 +66,17 @@ class HttpTest {
     }
 
     @Test
-    void port80IsNormalisedAway() {
+    void port80IsNormalisedAwayOnUrin() {
         final Host host = aHost();
         final Port port = port(80);
         assertThat(http(host, port), equalTo(HTTP.urin(authority(host), path())));
+    }
+
+    @Test
+    void port80IsNotNormalisedAwayOnRelativeReferenceBecauseRelativeReferencesDoNotIncludeScheme() {
+        final Host host = aHost();
+        final Port port = port(80);
+        assertThat(HTTP.relativeReference(authority(host, port)), not(equalTo(HTTP.relativeReference(authority(host)))));
     }
 
     @Test
@@ -246,10 +254,17 @@ class HttpTest {
     }
 
     @Test
-    void port443IsNormalisedAway() {
+    void port443IsNormalisedAwayOnUrin() {
         final Host host = aHost();
         final Port port = port(443);
         assertThat(Https.https(host, port), equalTo(HTTPS.urin(authority(host), path())));
+    }
+
+    @Test
+    void port443IsNotNormalisedAwayOnRelativeReferenceBecauseRelativeReferencesDoNotIncludeScheme() {
+        final Host host = aHost();
+        final Port port = port(443);
+        assertThat(HTTPS.relativeReference(authority(host, port)), not(equalTo(HTTPS.relativeReference(authority(host)))));
     }
 
     @Test
@@ -418,7 +433,7 @@ class HttpTest {
     }
 
     @Test
-    void httpPort80IsNormalisedAwayFromAuthority() {
+    void httpPort80IsNormalisedAwayFromAuthorityOnUrin() {
         final Host host = aHost();
         final Port port = port(80);
         assertThat(http(authority(host, port)), equalTo(HTTP.urin(authority(host), path())));
@@ -522,7 +537,7 @@ class HttpTest {
     }
 
     @Test
-    void httpsPort443IsNormalisedAwayFromAuthority() {
+    void httpsPort443IsNormalisedAwayFromAuthorityOnUrin() {
         final Host host = aHost();
         final Port port = port(443);
         assertThat(Https.https(authority(host, port)), equalTo(HTTPS.urin(authority(host), path())));
